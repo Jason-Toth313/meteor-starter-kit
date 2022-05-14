@@ -80,16 +80,7 @@ export default function ProfileSettings({ userId, settings }) {
     settingToUpdate.value = setting.value;
 
     if (!userId) settingToUpdate.lastUpdatedByUser = new Date().toISOString();
-    console.log(settingToUpdate, settingsUpdate);
 
-    console.log({
-      variables: {
-        user: {
-          settings: settingsUpdate,
-        },
-      },
-    })
-    
     updateUser({
       variables: {
         user: {

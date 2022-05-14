@@ -48,7 +48,6 @@ export default function UserProfile() {
   const user = data && data.user;
   const isUser = user && user.name;
   if (!isUser) return <LoadingScreen />;
-  console.log(user);
   const { _id, name, emailAddress } = user;
   const { coverURL } = account;
 
