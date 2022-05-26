@@ -24,9 +24,13 @@ import { useMutation } from '@apollo/react-hooks';
 
 // import mutations
 import { updateUser as updateUserMutation } from '../../_mutations/Users.gql';
+import { userSettings as userSettingsQuery } from '../../_queries/Users.gql';
 
 // components
 import EmptyContent from '../../components/EmptyContent';
+
+// modules
+import unfreezeApolloCacheValue from '../../../modules/unfreezeApolloCacheValue';
 
 // ----------------------------------------------------------------------
 const Android12Switch = styled(Switch)(({ theme }) => ({
@@ -69,21 +73,27 @@ export default function ProfileSettings({ userId, settings }) {
   const [updateUser] = useMutation(updateUserMutation);
 
   const handleUpdateSetting = async (setting) => {
+    const uId = null;
     const settingsUpdate = [...settings];
     const settingToUpdate = settingsUpdate.find(({ _id }) => _id === setting._id);
 
     settingToUpdate.value = setting.value;
 
-    if (!userId) settingToUpdate.lastUpdatedByUser = new Date().toISOString();
+    if (!uId) settingToUpdate.lastUpdatedByUser = new Date().toISOString();
 
     updateUser({
       variables: {
         user: {
-          _id: userId,
-          settings: settingsUpdate
+          settings: unfreezeApolloCacheValue(settingsUpdate).map((setting) => {
+            const settingToUpdate = setting;
+            settingToUpdate.lastUpdatedByUser = new Date().toISOString();
+            return settingToUpdate;
+          })
         }
-      }
+      },
+      refetchQueries: [{ query: userSettingsQuery }]
     });
+
     enqueueSnackbar('Update success!', {
       variant: 'success'
     });
